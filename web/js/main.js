@@ -376,8 +376,25 @@ class App {
   sellAll() {
     const g = this.game;
     let total = 0;
-    for (const [id, n] of Object.entries(g.state.inventory)) if (n > 0 && g.sellPrice(id)) total += this.attempt(() => g.sell(id, n)) || 0;
-    if (total) { this.ui.toast(`Sold everything for ${total} coins.`, 'ui.icon.coin'); this.changed(); }
+    for (const { id, n } of g.sellAllList()) total += this.attempt(() => g.sell(id, n)) || 0;
+    if (total) { this.ui.toast(`Sold everything but your orchard crops for ${total} coins.`, 'ui.icon.coin'); this.changed(); }
+  }
+  /** Collect all: pick every foraged find, harvest every ripe plant and every crop plant with produce waiting. */
+  collectAll() {
+    const g = this.game, now = g.now(), { finds, plants, crops } = g.collectable(now);
+    const counts = new Map();
+    let n = 0;
+    const add = (results) => { if (!results) return; n++; for (const r of results) if (r.item) counts.set(r.item, (counts.get(r.item) || 0) + r.count); };
+    for (const f of finds) add(this.attempt(() => g.pickForage(f.id, now)));
+    for (const p of plants) { const r = this.attempt(() => g.harvest(p.id, now)); if (r) { this.view.dustAt(p.tile); add(r.results); } }
+    for (const c of crops) add(this.attempt(() => g.harvestCrop(c.id, now)));
+    if (!n) return;
+    const list = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    const names = list.slice(0, 4).map(([id, c]) => `${c} ${this.content.items[id]?.name || id}`);
+    if (list.length > 4) names.push(`${list.length - 4} more`);
+    this.ui.toast(`Collected ${n}: ${names.join(', ')}.`, list.length ? this.content.items[list[0][0]]?.sprite : null);
+    this.ui.selectedTile = null;
+    this.changed();
   }
   buyPacket(packetID) {
     const r = this.attempt(() => this.game.buyPacket(packetID, this.game.now()));

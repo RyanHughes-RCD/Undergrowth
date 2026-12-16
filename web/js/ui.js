@@ -84,6 +84,11 @@ export class UI {
     if (this.mode) bottom.append(this.modeBanner());
     if (this.selectedTile) bottom.append(this.tileCard(this.selectedTile));
     const invCount = Object.values(g.state.inventory).reduce((a, b) => a + b, 0);
+    const c = g.collectable(now), ready = c.finds.length + c.plants.length + c.crops.length;
+    if (ready >= 2 && !this.mode) {
+      bottom.append(h('div', { class: 'collect-row' },
+        h('button', { class: 'btn green collect-all', onclick: () => this.app.collectAll() }, ic('bag', 1), ` Collect all (${ready})`)));
+    }
     bottom.append(h('div', { class: 'nav' },
       this.navButton('bag', 'Bag', invCount, () => this.open('bag')),
       this.navButton('store', 'Store', this.storeBadge(now), () => this.open('store')),
@@ -480,6 +485,7 @@ export class UI {
     const board = g.requestBoard(now, ['shop', 'upgrade']);
     const decor = board.filter((st) => st.req.reward.type === 'cosmetic');
     const grow = board.filter((st) => st.req.reward.type === 'unlock' && st.req.reward.id === 'expansion');
+    const sellAll = g.sellAllList();
     const sellable = Object.entries(g.state.inventory).filter(([id, n]) => n > 0 && g.sellPrice(id)).map(([id, n]) => ({ def: this.content.items[id], n, price: g.sellPrice(id) }));
     return [
       ['landscape', 'Landscape', () => {
@@ -531,7 +537,7 @@ export class UI {
       ['decor', 'Decor', () => [h('p', { class: 'sub' }, 'Things to set out in your garden. Find them in your Bag under Decor.'),
         ...decor.map((st) => { const d = g.decorDef(st.req.reward.id) || {}; return this.buyRow(d.sprite || 'ui.icon.board', d.name || st.req.name, h('div', { class: 'sub' }, d.text || st.req.text || ''), st.coins, () => a.deliverRequest(st.req.id), st.locks); })]],
       ['sell', 'Sell', () => [h('p', { class: 'sub' }, 'The Store buys what you grow and find.'),
-        sellable.length ? h('div', { class: 'row end' }, h('button', { class: 'btn green small', onclick: () => a.sellAll() }, `Sell everything (${sellable.reduce((t, x) => t + x.n * x.price, 0)} coins)`)) : h('p', { class: 'sub' }, 'Nothing to sell yet. Harvest your plants, then come back.'),
+        sellable.length ? (sellAll.length ? h('div', { class: 'row end' }, h('button', { class: 'btn green small', title: 'Everything but your orchard crops, which buy the next tier.', onclick: () => a.sellAll() }, `Sell all finds (${sellAll.reduce((t, x) => t + x.n * x.price, 0)} coins)`)) : null) : h('p', { class: 'sub' }, 'Nothing to sell yet. Harvest your plants, then come back.'),
         ...sellable.map(({ def, n, price }) => h('div', { class: 'list-row' },
           h('div', { class: 'thumb' }, this.sprites.element(def.sprite, def.variant || null, 3)),
           h('div', { class: 'grow' }, h('b', {}, def.name), h('div', { class: 'sub' }, [ic('coin', 1), ` ${price} each`])),
