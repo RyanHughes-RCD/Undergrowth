@@ -1371,6 +1371,16 @@ export class Game {
     if (def.sell != null) return def.sell;
     return (this.gcfg.sellByRarity || {})[def.rarity || 'common'] || 0;
   }
+  /** Orchard crops are a currency for the next tier, so Sell everything leaves them in the Bag. */
+  isOrchardProduce(itemID) { return this.content.items[itemID]?.category === 'produce'; }
+  /** What Sell everything sells: every sellable stack in the Bag except orchard crops. */
+  sellAllList() {
+    return Object.entries(this.state.inventory).filter(([id, n]) => n > 0 && this.sellPrice(id) && !this.isOrchardProduce(id)).map(([id, n]) => ({ id, n, price: this.sellPrice(id) }));
+  }
+  /** Everything waiting to be picked: foraged finds, ripe garden plants and crop plants with produce. */
+  collectable(now) {
+    return { finds: [...this.state.forage.finds], plants: this.state.plants.filter((p) => this.isReady(p, now)), crops: this.readyCrops(now) };
+  }
   sell(itemID, n = 1) {
     const price = this.sellPrice(itemID);
     if (!price) throw new GameError("The Store doesn't buy that.");
