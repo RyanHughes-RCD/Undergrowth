@@ -503,6 +503,78 @@
      0.35
     ],
     "sell": 22
+   },
+   "crocus": {
+    "growHours": 3,
+    "yield": 3,
+    "seeds": [
+     1,
+     0.5
+    ],
+    "sell": 5
+   },
+   "fiddlehead-fern": {
+    "growHours": 4,
+    "yield": 3,
+    "seeds": [
+     1,
+     0.5
+    ],
+    "sell": 6
+   },
+   "sunflower": {
+    "growHours": 5,
+    "yield": 3,
+    "seeds": [
+     1,
+     0.5
+    ],
+    "sell": 8
+   },
+   "wild-strawberry": {
+    "growHours": 6,
+    "yield": 3,
+    "seeds": [
+     1,
+     0.5
+    ],
+    "sell": 12
+   },
+   "aster": {
+    "growHours": 4,
+    "yield": 3,
+    "seeds": [
+     1,
+     0.5
+    ],
+    "sell": 7
+   },
+   "chicken-of-the-woods": {
+    "growHours": 4,
+    "yield": 3,
+    "seeds": [
+     1,
+     0.5
+    ],
+    "sell": 7
+   },
+   "frost-cap": {
+    "growHours": 5,
+    "yield": 3,
+    "seeds": [
+     1,
+     0.5
+    ],
+    "sell": 8
+   },
+   "winterberry": {
+    "growHours": 5,
+    "yield": 3,
+    "seeds": [
+     1,
+     0.5
+    ],
+    "sell": 8
    }
   },
   "companions": {
@@ -934,6 +1006,175 @@
     0.4,
     0.65
    ]
+  },
+  "seasons": {
+   "_about": "The treeline's colours by season (seasons): palette swaps (index -> colour) for each treeline sprite (visuals.edge ground tiles and shrubs). A season or sprite left out keeps its own colours (summer is the treeline as drawn).",
+   "spring": {
+    "deco.shrub.a": {
+     "2": "#1a3c1a",
+     "3": "#3a7a2c",
+     "4": "#0f2a11",
+     "5": "#f4a6c8",
+     "6": "#f4a6c8"
+    },
+    "deco.shrub.b": {
+     "2": "#1a3c1a",
+     "3": "#3a7a2c",
+     "4": "#0f2a11",
+     "5": "#ffffff",
+     "6": "#f4c0d4"
+    },
+    "deco.shrub.c": {
+     "2": "#183a1e",
+     "3": "#367234",
+     "4": "#0e2414",
+     "5": "#f4d8e8",
+     "6": "#f0e8f0"
+    },
+    "deco.shrub.d": {
+     "2": "#183a1e",
+     "3": "#367234",
+     "4": "#0e2414",
+     "5": "#f4a6c8",
+     "6": "#f4a6c8"
+    },
+    "deco.shrub.e": {
+     "2": "#1c3e18",
+     "3": "#46822a",
+     "4": "#12280e",
+     "5": "#f6e070",
+     "6": "#f6e070"
+    },
+    "deco.shrub.f": {
+     "2": "#1c3e18",
+     "3": "#46822a",
+     "4": "#12280e",
+     "5": "#ffffff",
+     "6": "#f4c0d4"
+    },
+    "tile.edge.a": {
+     "1": "#11260f",
+     "2": "#183a17",
+     "4": "#22481d"
+    },
+    "tile.edge.b": {
+     "1": "#11260f",
+     "2": "#183a17",
+     "4": "#22481d"
+    }
+   },
+   "autumn": {
+    "deco.shrub.a": {
+     "2": "#4e1c10",
+     "3": "#9a3418",
+     "4": "#2c100a",
+     "5": "#d85a24",
+     "6": "#d85a24"
+    },
+    "deco.shrub.b": {
+     "2": "#4e1c10",
+     "3": "#8a3016",
+     "4": "#2c100a",
+     "5": "#c84a20",
+     "6": "#5a2a18"
+    },
+    "deco.shrub.c": {
+     "2": "#4e2c0c",
+     "3": "#a2601a",
+     "4": "#2a1808",
+     "5": "#e0a038",
+     "6": "#d89030"
+    },
+    "deco.shrub.d": {
+     "2": "#4e2c0c",
+     "3": "#94561a",
+     "4": "#2a1808",
+     "5": "#d89030",
+     "6": "#5a3a20"
+    },
+    "deco.shrub.e": {
+     "2": "#4e420e",
+     "3": "#a08a22",
+     "4": "#2a240a",
+     "5": "#e0c040",
+     "6": "#c84a20"
+    },
+    "deco.shrub.f": {
+     "2": "#2a3a14",
+     "3": "#4a6a1e",
+     "4": "#1a220a",
+     "5": "#a08a22",
+     "6": "#a08a30"
+    },
+    "tile.edge.a": {
+     "1": "#241a0c",
+     "2": "#33240f",
+     "3": "#160f07",
+     "4": "#4a3214"
+    },
+    "tile.edge.b": {
+     "1": "#241a0c",
+     "2": "#33240f",
+     "3": "#160f07",
+     "4": "#4a3214"
+    }
+   },
+   "winter": {
+    "deco.shrub.a": {
+     "2": "#16262a",
+     "3": "#b4c2d0",
+     "4": "#0c181a",
+     "5": "#ffffff",
+     "6": "#a02a2a"
+    },
+    "deco.shrub.b": {
+     "2": "#16262a",
+     "3": "#a8b8c8",
+     "4": "#0c181a",
+     "5": "#ffffff",
+     "6": "#3a4a50"
+    },
+    "deco.shrub.c": {
+     "2": "#14242a",
+     "3": "#c0ccd8",
+     "4": "#0a1618",
+     "5": "#ffffff",
+     "6": "#d8e2ec"
+    },
+    "deco.shrub.d": {
+     "2": "#14242a",
+     "3": "#b4c2d0",
+     "4": "#0a1618",
+     "5": "#ffffff",
+     "6": "#a02a2a"
+    },
+    "deco.shrub.e": {
+     "2": "#18282a",
+     "3": "#a8b8c8",
+     "4": "#0e1a1a",
+     "5": "#ffffff",
+     "6": "#c0ccd8"
+    },
+    "deco.shrub.f": {
+     "2": "#18282a",
+     "3": "#c0ccd8",
+     "4": "#0e1a1a",
+     "5": "#ffffff",
+     "6": "#3a4a50"
+    },
+    "tile.edge.a": {
+     "1": "#4a5664",
+     "2": "#6a7888",
+     "3": "#2a3440",
+     "4": "#8a98a8"
+    },
+    "tile.edge.b": {
+     "1": "#4a5664",
+     "2": "#6a7888",
+     "3": "#2a3440",
+     "4": "#8a98a8"
+    }
+   }
   }
  },
  "debugTools": true,
@@ -977,7 +1218,7 @@
   }
  },
  "weather": {
-  "_about": "Each local day has weather, deterministic from the garden seed: it repeats yesterday's with `persistence`, otherwise it's drawn by `weight`. The forecast shows today and tomorrow. `power` is how hard that day's weather drives the water at night. `spread` is how strongly the day's tides spread soil of each group of schools (tides.groups): sunny days favour the sun schools, rainy ones the rain schools, cloudy days both a little.",
+  "_about": "Each local day has weather, deterministic from the garden seed: it repeats yesterday's with `persistence`, otherwise it's drawn by `weight`. The forecast shows today and tomorrow. `power` is how hard that day's weather drives the water at night. `spread` is how strongly the day's tides spread soil of each group of schools (tides.groups): sunny days favour the sun schools, rainy ones the rain schools, cloudy days both a little. Each season (seasons) has its own odds: `seasons` gives the weights by season (a type it leaves out keeps its own weight). Snow only falls in winter; it holds the water still.",
   "persistence": 0.45,
   "types": {
    "clear": {
@@ -1019,6 +1260,92 @@
      "sun": 0.1,
      "rain": 2.2
     }
+   },
+   "snow": {
+    "name": "Snow",
+    "icon": "snow",
+    "weight": 0,
+    "power": 0.1,
+    "spread": {
+     "sun": 0.3,
+     "rain": 0.5
+    }
+   }
+  },
+  "seasons": {
+   "spring": {
+    "clear": 30,
+    "cloudy": 28,
+    "rain": 34,
+    "storm": 8,
+    "snow": 0
+   },
+   "summer": {
+    "clear": 50,
+    "cloudy": 22,
+    "rain": 14,
+    "storm": 14,
+    "snow": 0
+   },
+   "autumn": {
+    "clear": 22,
+    "cloudy": 36,
+    "rain": 30,
+    "storm": 12,
+    "snow": 0
+   },
+   "winter": {
+    "clear": 26,
+    "cloudy": 34,
+    "rain": 8,
+    "storm": 2,
+    "snow": 30
+   }
+  }
+ },
+ "seasons": {
+  "_about": "The real calendar's season (meteorological: by local month). `hemisphere` north or south (south shifts by six months). Each season sets the weather's odds (weather.seasons), the treeline's colours (visuals.seasons) and which seasonal plants (plants.json `season`) come up from mystery seeds; seasonal visitors (visitors.json `season`) only come, and only stay, in their season. Developer mode can pin a season.",
+  "hemisphere": "north",
+  "list": {
+   "spring": {
+    "name": "Spring",
+    "icon": "season.spring",
+    "months": [
+     3,
+     4,
+     5
+    ],
+    "note": "The treeline buds and blossoms. Showers are common."
+   },
+   "summer": {
+    "name": "Summer",
+    "icon": "season.summer",
+    "months": [
+     6,
+     7,
+     8
+    ],
+    "note": "Long clear days, broken by the odd thunderstorm."
+   },
+   "autumn": {
+    "name": "Autumn",
+    "icon": "season.autumn",
+    "months": [
+     9,
+     10,
+     11
+    ],
+    "note": "The leaves turn. Grey skies and rain."
+   },
+   "winter": {
+    "name": "Winter",
+    "icon": "season.winter",
+    "months": [
+     12,
+     1,
+     2
+    ],
+    "note": "Snow on the trees and still, cold water."
    }
   }
  },

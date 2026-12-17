@@ -628,21 +628,53 @@ export class Game {
     return chk.cost;
   }
 
+  // ---- the seasons (tuning.seasons): the real calendar's season, by local month and hemisphere
+  /**
+   * The season on a local day: { id, name, icon, ... } from tuning.seasons.list, by the month of that
+   * day (meteorological seasons: winter is December to February in the north). Developer mode can pin one.
+   */
+  seasonOn(day) {
+    const S = this.t.seasons || {}, list = S.list || {};
+    const pin = this.state.dev && this.state.dev.season;
+    if (pin && list[pin]) return { id: pin, ...list[pin] };
+    let month = new Date(Game.dayStart(day) + 12 * HOUR).getMonth() + 1;
+    if (S.hemisphere === 'south') month = ((month + 5) % 12) + 1;
+    for (const [id, se] of Object.entries(list)) if ((se.months || []).includes(month)) return { id, ...se };
+    return { id: 'summer', name: 'Summer', icon: 'sun' };
+  }
+  season(now) { return this.seasonOn(Game.dayNumber(now)); }
+  /** Pin the season (developer mode), or null for the calendar's. The weather is redrawn to match. */
+  devSetSeason(id) { this.state.dev = this.state.dev || {}; this.state.dev.season = id || null; this._weather = null; }
+  /** Whether a plant or visitor with an optional `season` (one id or a list) is in season on a day. */
+  inSeason(def, day) {
+    if (!def || !def.season) return true;
+    const want = Array.isArray(def.season) ? def.season : [def.season];
+    return want.includes(this.seasonOn(day).id);
+  }
+
   // ---- weather and the moon (tuning.weather, tuning.moon)
-  /** The weather on a local day: { id, name, icon, power }. It tends to last (persistence). Deterministic. */
+  /** A weather type's weight on a day: its season's weight (weather.seasons) if it has one, else its own. */
+  weatherWeight(k, day) {
+    const W = this.t.weather || {}, types = W.types || {}, se = (W.seasons || {})[this.seasonOn(day).id] || {};
+    return se[k] ?? ((types[k] || {}).weight || 0);
+  }
+  /**
+   * The weather on a local day: { id, name, icon, power }. It tends to last (persistence), unless the
+   * season has turned against it (snow can't linger into spring). Each season sets its own odds. Deterministic.
+   */
   weatherOn(day) {
     const W = this.t.weather || {}, types = W.types || { clear: { name: 'Clear', icon: 'sun', weight: 1, power: 0 } };
     this._weather = this._weather || new Map();
     if (this._weather.has(day)) return this._weather.get(day);
     const ids = Object.keys(types);
     const draw = (d, salt) => {
-      let r = hashUnit(this.state.seed, d, salt) * ids.reduce((a, k) => a + (types[k].weight || 0), 0);
-      for (const k of ids) { if (r < (types[k].weight || 0)) return k; r -= types[k].weight || 0; }
+      let r = hashUnit(this.state.seed, d, salt) * ids.reduce((a, k) => a + this.weatherWeight(k, d), 0);
+      for (const k of ids) { const w = this.weatherWeight(k, d); if (r < w) return k; r -= w; }
       return ids[0];
     };
     // Walk forward from a few weeks back, so each day's weather depends on the day before.
     let id = draw(day - 30, 0x3e1);
-    for (let d = day - 29; d <= day; d++) id = hashUnit(this.state.seed, d, 0x3e2) < (W.persistence ?? 0.45) ? id : draw(d, 0x3e3);
+    for (let d = day - 29; d <= day; d++) id = hashUnit(this.state.seed, d, 0x3e2) < (W.persistence ?? 0.45) && this.weatherWeight(id, d) > 0 ? id : draw(d, 0x3e3);
     const out = { id, ...types[id] };
     this._weather.set(day, out);
     return out;
@@ -1235,7 +1267,7 @@ export class Game {
     if (!chk.ok) throw new GameError(chk.reason);
     this.rebase(now);
     this.consume(packetID);
-    const plantID = pk.blind ? this.pullPlant(pk.school, pk.blind) : pk.plant;
+    const plantID = pk.blind ? this.pullPlant(pk.school, pk.blind, now) : pk.plant;
     const p = this.newPlant(plantID, tile, now);
     if (pk.blind) { p.blind = pk.school; p.from = pk.blind; }
     if (pk.variety) p.variety = pk.variety;
@@ -1272,10 +1304,14 @@ export class Game {
   /** Still a mystery seedling (from a blind packet, before its bud shows)? */
   isHidden(p, t) { return !!p.blind && ['seed', 'sprout'].includes(this.stageOf(p, t)); }
 
-  /** A blind pull: a tier by the packet's odds, then evenly among the school's seed plants of that tier. */
-  pullPlant(school, packetTier) {
+  /**
+   * A blind pull: a tier by the packet's odds, then evenly among the school's seed plants of that tier.
+   * Seasonal plants (plants.json `season`) are only in the mix in their season.
+   */
+  pullPlant(school, packetTier, now = this.now()) {
     const odds = ((this.gcfg.packets || {}).tiers || {})[packetTier]?.odds || { common: 1 };
-    const pool = (tier) => this.content.plantList.filter((p) => p.source === 'seeds' && p.school === school && (p.tier || 'common') === tier);
+    const day = Game.dayNumber(now);
+    const pool = (tier) => this.content.plantList.filter((p) => p.source === 'seeds' && p.school === school && (p.tier || 'common') === tier && this.inSeason(p, day));
     let r = this.rng.next() * Object.values(odds).reduce((a, b) => a + b, 0), tier = 'common';
     for (const [k, w] of Object.entries(odds)) { if (r < w) { tier = k; break; } r -= w; }
     for (let i = PLANT_TIERS.indexOf(tier); i >= 0; i--) { const list = pool(PLANT_TIERS[i]); if (list.length) return this.rng.pick(list).id; }
@@ -1334,7 +1370,7 @@ export class Game {
 
   // ---- Field Guide collections (tuning.garden.collections)
   /** A school's set: its seed plants up to Rare, and its gift plant (Epic and Legendary finds aren't in it). */
-  collectionPlants(school) { return this.content.plantList.filter((p) => p.school === school && PLANT_TIERS.indexOf(p.tier || 'common') <= 2); }
+  collectionPlants(school) { return this.content.plantList.filter((p) => p.school === school && !p.season && PLANT_TIERS.indexOf(p.tier || 'common') <= 2); }   // seasonal plants aren't in a set: a set never waits a year
   collectionStatus(school) {
     const list = this.collectionPlants(school);
     const have = list.filter((p) => this.discovered.has('plant:' + p.id)).length;
@@ -1859,6 +1895,8 @@ export class Game {
     const trib = this.tributeFor(def, t);
     if (trib && !trib.tr.reached.includes(def.id)) trib.tr.reached.push(def.id);
     if (g.home) { this.residentCheck(def, t); return; }
+    // A seasonal visitor is away out of its season: interest neither grows nor fades until it's back.
+    if (!this.inSeason(def, Game.dayNumber(t))) return;
     const met = this.guestLikes(def, t), gain = I.gain ?? 1.5;
     const delta = met ? gain * (trib ? trib.mult : 1) : trib ? gain * (this.tributeCfg.court ?? 0.5) : -(I.decay ?? 0.5);
     g.interest = Math.max(0, Math.min(I.max ?? 100, g.interest + delta));
@@ -1979,6 +2017,7 @@ export class Game {
     if (c.kind === 'bed') return this.state.plants.some((p) => p.plantID === c.plant && t >= p.plantedAt && this.isRaisedBed(p.tile));
     if (c.kind === 'beauty') return this.beautyTier(t).index >= (c.tier || 0);
     if (c.kind === 'resident') return this.isResident(c.visitor);
+    if (c.kind === 'season') return this.inSeason({ season: c.season || def.season }, Game.dayNumber(t));
     return false;
   }
   /** Every condition at t: { ok, broken: [indices], patches: { index: tile keys } }. */
