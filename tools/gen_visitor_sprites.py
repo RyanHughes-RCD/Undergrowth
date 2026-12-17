@@ -6,7 +6,8 @@
 One 16x16 sprite with two frames (a wing beat, a step, a blink) for each animal in Content/visitors.json:
 visitor.<id>. Drawn from a few body templates (winged insect, bee, bird, owl, fox, hare, squirrel,
 salamander, woodlouse, stag, tortoise, crane) in each animal's colours. (The Stump and the
-wishing well come from drawn art: tools/import_sprite_image.py.) Placeholder art, meant to be redrawn.
+wishing well come from drawn art: tools/import_sprite_image.py.) Placeholder art: every visitor has since been redrawn with PixelLab
+(tools/import_visitor_art.py) and is on the hand-made list, so this only draws a visitor taken off that list.
 Palette: 1 outline, 2 body, 3 light, 4 dark, 5 accent, 6 eye, 7 glow.
 """
 import os
