@@ -719,9 +719,17 @@ export class UI {
       status ? h('p', { class: 'sub center' }, status) : null,
       known ? h('p', { class: 'center blessing' }, `${stage === 'resident' ? 'While it lives here' : 'When it lives here'}: ${g.buffText(def)}`) : null,
       h('div', { class: 'section' }, 'Mementos'),
-      st.notes.length ? h('ul', { class: 'clues' }, st.notes.map((n) => h('li', { class: 'memento-' + n.kind }, label[n.kind] ? h('b', {}, label[n.kind] + ': ') : null, n.text)))
+      st.notes.length ? h('ul', { class: 'clues' }, st.notes.map((n, i) => h('li', { class: 'memento-' + n.kind },
+        n.kind === 'memento' && i === 0 && this.mementoSprite(def) ? this.sprites.element(this.mementoSprite(def), null, 2, 'keepsake') : null,
+        label[n.kind] ? h('b', {}, label[n.kind] + ': ') : null, n.text)))
         : h('p', { class: 'sub' }, this.story('visitors.noMementos')),
     ]];
+  }
+
+  /** The keepsake icon a visitor leaves as its memento (memento.<id>), if it has been drawn. */
+  mementoSprite(def) {
+    const id = def && 'memento.' + def.id.replace(/^visitor\./, '');
+    return id && this.sprites.has(id) ? id : null;
   }
 
   /** One line of visitor news (a memento, a plainer hint, an arrival, a departure, the Stump's answer). */
@@ -740,7 +748,9 @@ export class UI {
     }
     const head = n.type === 'parting' ? this.story('visitors.parting', { name })
       : this.story(`visitors.${n.type === 'restate' ? 'restate' : 'memento'}${known ? 'Known' : ''}`, { name });
-    return h('div', { class: 'news' }, def ? this.sprites.element(def.sprite, known ? null : SIL, 2, '', true) : null,
+    const keepsake = n.type === 'memento' && this.mementoSprite(def);
+    return h('div', { class: 'news' }, keepsake ? this.sprites.element(keepsake, null, 2)
+      : def ? this.sprites.element(def.sprite, known ? null : SIL, 2, '', true) : null,
       h('p', { class: 'sub' }, head, ' ', h('i', {}, n.text)));
   }
   /** Visitor news on its own card (when there's no morning card to carry it). */
