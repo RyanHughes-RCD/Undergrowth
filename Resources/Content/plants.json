@@ -42,5 +42,13 @@
   {"id": "ghost-orchid", "item": "plant.ghost-orchid", "school": "spirit", "kind": "flower", "source": "seeds", "tier": "epic", "packet": "An orchid with no leaves at all, floating in the mist."},
   {"id": "deeproot-lantern", "item": "plant.deeproot-lantern", "school": "spirit", "kind": "flower", "source": "seeds", "tier": "epic", "packet": "Its roots glow far below the ground."},
   {"id": "corpse-flower", "item": "plant.corpse-flower", "school": "spirit", "kind": "flower", "source": "seeds", "tier": "epic", "packet": "Enormous, rare and best admired from a little way off."},
-  {"id": "amethyst-deceiver", "item": "mushroom.amethyst-deceiver", "school": "spirit", "kind": "fungus", "source": "seeds", "tier": "epic", "packet": "A violet cap that hides among fallen leaves."}
+  {"id": "amethyst-deceiver", "item": "mushroom.amethyst-deceiver", "school": "spirit", "kind": "fungus", "source": "seeds", "tier": "epic", "packet": "A violet cap that hides among fallen leaves."},
+  {"id": "crocus", "item": "plant.crocus", "school": "bloom", "kind": "flower", "family": "daisy", "source": "seeds", "tier": "common", "season": "spring", "packet": "Purple cups that open on the first warm mornings of spring."},
+  {"id": "fiddlehead-fern", "item": "plant.fiddlehead-fern", "school": "verdure", "kind": "leafy", "family": "clover", "source": "seeds", "tier": "common", "season": "spring", "packet": "Tight green coils that unroll as the days grow longer."},
+  {"id": "sunflower", "item": "plant.sunflower", "school": "bloom", "kind": "flower", "family": "daisy", "source": "seeds", "tier": "common", "season": "summer", "packet": "A tall, sun-hungry flower for the long days of summer."},
+  {"id": "wild-strawberry", "item": "plant.wild-strawberry", "school": "verdure", "kind": "leafy", "family": "clover", "source": "seeds", "tier": "uncommon", "season": "summer", "packet": "Low runners with sweet little berries in high summer."},
+  {"id": "aster", "item": "plant.aster", "school": "shimmer", "kind": "flower", "family": "daisy", "source": "seeds", "tier": "common", "season": "autumn", "packet": "Starry purple daisies that hold their colour as the leaves turn."},
+  {"id": "chicken-of-the-woods", "item": "mushroom.chicken-of-the-woods", "school": "spore", "kind": "fungus", "family": "cap", "source": "seeds", "tier": "common", "season": "autumn", "packet": "Bright orange shelves that come with the autumn damp."},
+  {"id": "frost-cap", "item": "mushroom.frost-cap", "school": "glow", "kind": "fungus", "family": "cap", "source": "seeds", "tier": "common", "season": "winter", "packet": "A pale cap that only comes up when the ground is cold."},
+  {"id": "winterberry", "item": "plant.winterberry", "school": "spirit", "kind": "leafy", "family": "clover", "source": "seeds", "tier": "common", "season": "winter", "packet": "Bare twigs and red berries, bright against the snow."}
 ]

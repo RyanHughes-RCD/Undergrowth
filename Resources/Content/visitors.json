@@ -940,5 +940,189 @@
    "type": "cropYield",
    "add": 1
   }
+ },
+ {
+  "id": "visitor.robin",
+  "name": "Robin",
+  "sprite": "visitor.robin",
+  "tier": "early",
+  "school": "verdure",
+  "season": "spring",
+  "likes": {
+   "plants": [
+    "fiddlehead-fern"
+   ],
+   "time": "dawn"
+  },
+  "stays": [
+   {
+    "kind": "soil",
+    "school": "verdure",
+    "tiles": 4,
+    "minLevel": 1
+   },
+   {
+    "kind": "season"
+   }
+  ],
+  "mementos": [
+   {
+    "hint": "school",
+    "text": "A single bright orange-red feather, caught in the curl of a fern."
+   }
+  ],
+  "restate": {
+   "0": "It came back and hopped about, as if looking for a little patch of green, leafy ground of its own.",
+   "1": "It only comes in spring."
+  },
+  "parting": {
+   "0": "Its little patch of Verdure soil is gone, or too small for it now.",
+   "1": "Spring turned to summer, and it moved on with the season. It may come back next spring."
+  },
+  "text": "A round little robin with a fiery breast. It sings first thing on spring mornings and follows the trowel for worms.",
+  "gift": "seeds.verdure.uncommon",
+  "buff": {
+   "type": "schoolGrowth",
+   "school": "verdure",
+   "mult": 1.1
+  }
+ },
+ {
+  "id": "visitor.dragonfly",
+  "name": "Dragonfly",
+  "sprite": "visitor.dragonfly",
+  "tier": "early",
+  "school": "bloom",
+  "season": "summer",
+  "likes": {
+   "plants": [
+    "sunflower"
+   ],
+   "time": "day"
+  },
+  "stays": [
+   {
+    "kind": "soil",
+    "school": "bloom",
+    "tiles": 4,
+    "minLevel": 1
+   },
+   {
+    "kind": "season"
+   }
+  ],
+  "mementos": [
+   {
+    "hint": "school",
+    "text": "A clear, papery wing-case, left on a sunflower leaf, still shining."
+   }
+  ],
+  "restate": {
+   "0": "It came back and hovered low, as if looking for a patch of flowery ground of its own.",
+   "1": "It only comes in summer."
+  },
+  "parting": {
+   "0": "Its little patch of Bloom soil is gone, or too small for it now.",
+   "1": "Summer ended, and it went with the warm days. It may come back next summer."
+  },
+  "text": "A blue-green dragonfly that darts over the water on hot afternoons and rests on the tallest flowers.",
+  "gift": "seeds.bloom.uncommon",
+  "buff": {
+   "type": "schoolGrowth",
+   "school": "bloom",
+   "mult": 1.1
+  }
+ },
+ {
+  "id": "visitor.hedgehog",
+  "name": "Hedgehog",
+  "sprite": "visitor.hedgehog",
+  "tier": "early",
+  "school": "spore",
+  "season": "autumn",
+  "likes": {
+   "plants": [
+    "chicken-of-the-woods"
+   ],
+   "time": "dusk"
+  },
+  "stays": [
+   {
+    "kind": "soil",
+    "school": "spore",
+    "tiles": 4,
+    "minLevel": 1
+   },
+   {
+    "kind": "season"
+   }
+  ],
+  "mementos": [
+   {
+    "hint": "school",
+    "text": "One brown-tipped spine, left in a heap of fallen leaves by the orange shelves."
+   }
+  ],
+  "restate": {
+   "0": "It came back and snuffled about, as if looking for a patch of dark, mushroomy ground of its own.",
+   "1": "It only comes in autumn."
+  },
+  "parting": {
+   "0": "Its little patch of Spore soil is gone, or too small for it now.",
+   "1": "The first snow came, and it went to ground somewhere deep. It may come back next autumn."
+  },
+  "text": "A snuffling hedgehog that comes out at dusk to fatten up on beetles before the long sleep.",
+  "gift": "seeds.spore.uncommon",
+  "buff": {
+   "type": "schoolGrowth",
+   "school": "spore",
+   "mult": 1.1
+  }
+ },
+ {
+  "id": "visitor.stoat",
+  "name": "Stoat",
+  "sprite": "visitor.stoat",
+  "tier": "early",
+  "school": "spirit",
+  "season": "winter",
+  "likes": {
+   "plants": [
+    "winterberry"
+   ],
+   "time": "day"
+  },
+  "stays": [
+   {
+    "kind": "soil",
+    "school": "spirit",
+    "tiles": 4,
+    "minLevel": 1
+   },
+   {
+    "kind": "season"
+   }
+  ],
+  "mementos": [
+   {
+    "hint": "school",
+    "text": "Small paw prints in a neat line across the frost, ending at the winterberry."
+   }
+  ],
+  "restate": {
+   "0": "It came back and darted about, as if looking for a patch of quiet, misty ground of its own.",
+   "1": "It only comes in winter."
+  },
+  "parting": {
+   "0": "Its little patch of Spirit soil is gone, or too small for it now.",
+   "1": "The snow melted, and it slipped away with it. It may come back next winter."
+  },
+  "text": "A stoat in its white winter coat, all but the black tip of its tail. It is gone in a blink against the snow.",
+  "gift": "seeds.spirit.uncommon",
+  "buff": {
+   "type": "schoolGrowth",
+   "school": "spirit",
+   "mult": 1.1
+  }
  }
 ]
