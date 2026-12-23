@@ -108,7 +108,7 @@ Mystical mementos follow the same order: both schools in one line, then depth an
 ## 5. What residents bring
 
 - **All residents:** the existing morning gift seeds (their `gift` packet), now on a regular basis while they live there, plus their gift packets once when they move in.
-- **Visible life:** each resident roams its own patch in its time window and never blocks a tile. A grown garden looks inhabited.
+- **Visible life:** each resident wanders the forest in its time window, mostly around what drew it (its patches and the plants it likes), and never blocks a tile. A grown garden looks inhabited.
 - **Perks** (ideas, to tune):
   - **Early:** plants of its school on its patch grow a little faster.
   - **Settled:** its patch resists the tides; cross-pollination odds rise near its bed; or an extra Store amendment slot for its school.

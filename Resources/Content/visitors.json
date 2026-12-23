@@ -108,6 +108,7 @@
   "id": "visitor.firefly",
   "name": "Firefly",
   "sprite": "visitor.firefly",
+  "flies": true,
   "tier": "early",
   "school": "glow",
   "likes": {
@@ -148,6 +149,7 @@
   "id": "visitor.moth",
   "name": "Glowmoth",
   "sprite": "visitor.moth",
+  "flies": true,
   "tier": "settled",
   "school": "glow",
   "likes": {
@@ -213,6 +215,7 @@
   "id": "visitor.bumble",
   "name": "Bumblebee",
   "sprite": "visitor.bumble",
+  "flies": true,
   "tier": "early",
   "school": "bloom",
   "likes": {
@@ -254,6 +257,7 @@
   "id": "visitor.hummingbird",
   "name": "Ruby-throated Hummingbird",
   "sprite": "visitor.hummingbird",
+  "flies": true,
   "tier": "settled",
   "school": "bloom",
   "likes": {
@@ -423,6 +427,7 @@
   "id": "visitor.glasswing",
   "name": "Glasswing Butterfly",
   "sprite": "visitor.glasswing",
+  "flies": true,
   "tier": "early",
   "school": "shimmer",
   "likes": {
@@ -463,6 +468,7 @@
   "id": "visitor.prism-moth",
   "name": "Prism Moth",
   "sprite": "visitor.prism-moth",
+  "flies": true,
   "tier": "settled",
   "school": "shimmer",
   "likes": {
@@ -568,6 +574,7 @@
   "id": "visitor.owl",
   "name": "Barn Owl",
   "sprite": "visitor.owl",
+  "flies": true,
   "tier": "settled",
   "school": "spirit",
   "likes": {
@@ -841,6 +848,7 @@
   "id": "visitor.crane",
   "name": "Mist Crane",
   "sprite": "visitor.crane",
+  "flies": true,
   "tier": "mystical",
   "school": "bloom",
   "schools": [
@@ -945,6 +953,7 @@
   "id": "visitor.robin",
   "name": "Robin",
   "sprite": "visitor.robin",
+  "flies": true,
   "tier": "early",
   "school": "verdure",
   "season": "spring",
@@ -991,6 +1000,7 @@
   "id": "visitor.dragonfly",
   "name": "Dragonfly",
   "sprite": "visitor.dragonfly",
+  "flies": true,
   "tier": "early",
   "school": "bloom",
   "season": "summer",

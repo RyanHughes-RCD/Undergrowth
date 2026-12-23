@@ -2061,26 +2061,61 @@ export class Game {
     }
   }
   /**
-   * Where a resident is at `now`. In its own time of day it roams the whole garden: it walks from one
-   * land tile to the next (roam.walkSeconds of game time), lingers there, then sets off again; each
-   * waypoint is chosen from the garden seed, the visitor and the leg, so every view agrees. The rest of
-   * the day it rests on its own patch. Returns { from, to, frac (0..1 along the leg), awake }.
+   * The places a resident roams (worked out once per redraw, not every frame):
+   * - near: open tiles within roam.nearRadius of what drew it: its own soil patches, the plants it likes
+   *   and the plants its raised-bed conditions ask for;
+   * - land: any open garden tile (fliers also cross water);
+   * - forest: the treeline just outside the clearing (roam.forestDepth tiles deep).
+   * `home` is where it rests: its own patch, else the nearest thing that drew it.
    */
-  residentRoam(def, now, walkable) {
+  roamPlaces(def) {
+    const R = this.guestCfg.roam || {}, rad = R.nearRadius ?? 2, depth = R.forestDepth ?? 2;
+    const { width, height } = this.state.size, c = this.state.clearing;
+    const open = (t) => this.inClearing(t) && !this.landmarkAt(t) && (def.flies || !this.isWet(t));
+    const land = this.clearingTiles().filter(open);
+    const forest = [];
+    for (let y = Math.max(0, c.y0 - depth); y <= Math.min(height - 1, c.y1 + depth); y++) {
+      for (let x = Math.max(0, c.x0 - depth); x <= Math.min(width - 1, c.x1 + depth); x++) if (!this.inClearing({ x, y })) forest.push({ x, y });
+    }
+    const keyTile = (k) => (([x, y]) => ({ x, y }))(k.split(',').map(Number));
+    const home = Object.values(this.guest(def.id).home?.patches || {}).flat().map(keyTile);
+    const wanted = new Set([...(def.likes?.plants || []), ...(def.stays || []).filter((s) => s.kind === 'bed').map((s) => s.plant)]);
+    const lures = [...home, ...this.state.plants.filter((p) => wanted.has(p.plantID)).map((p) => p.tile)];
+    const seen = new Set(), near = [];
+    for (const l of lures) {
+      for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+        const t = { x: l.x + dx, y: l.y + dy }, k = t.x + ',' + t.y;
+        if (!seen.has(k) && open(t)) { seen.add(k); near.push(t); }
+      }
+    }
+    const rest = home.length ? home : lures.length ? lures : land.slice(0, 1);
+    return { near, land, forest, home: rest };
+  }
+  /**
+   * Where a resident is at `now`. In its own time of day it wanders: it walks (or flies) from one tile to
+   * the next (roam.walkSeconds of game time), lingers there, then sets off again. Most legs (roam.nearShare)
+   * end near what drew it (roamPlaces near); some anywhere in the garden; a few (roam.forestShare) out among
+   * the trees. Each waypoint comes from the garden seed, the visitor and the leg, so every view agrees. The
+   * rest of the day it rests on its own patch. Returns { from, to, frac (0..1 along the leg), awake }.
+   */
+  residentRoam(def, now, places) {
     const R = this.guestCfg.roam || {}, legMs = (R.legSeconds ?? 40) * 1000, walkMs = (R.walkSeconds ?? 14) * 1000;
+    const P = places || this.roamPlaces(def);
     const awake = def.likes.time === this.dayPhase(now);
-    const tiles = walkable && walkable.length ? walkable : null;
-    if (!awake || !tiles) {
-      const home = Object.values(this.guest(def.id).home?.patches || {}).flat();
-      const k = home.length ? home[hash32(this.state.seed, hashStr(def.id), Math.floor(now / HOUR)) % home.length] : null;
-      const t = k ? (([x, y]) => ({ x, y }))(k.split(',').map(Number)) : (tiles ? tiles[0] : this.source);
+    if (!awake || !P.land.length) {
+      const t = P.home.length ? P.home[hash32(this.state.seed, hashStr(def.id), Math.floor(now / HOUR)) % P.home.length] : this.source;
       return { from: t, to: t, frac: 1, awake: false };
     }
-    const leg = Math.floor(now / legMs), at = (n) => tiles[hash32(this.state.seed, hashStr(def.id), n, 0x70a3) % tiles.length];
+    const nearShare = R.nearShare ?? 0.7, forestShare = R.forestShare ?? 0.1;
+    const at = (n) => {
+      const h = hash32(this.state.seed, hashStr(def.id), n, 0x70a3), r = (h % 1000) / 1000, pick = (list) => list[(h >>> 10) % list.length];
+      if (r < nearShare) return pick(P.near.length ? P.near : P.land);
+      if (r < nearShare + forestShare && P.forest.length) return pick(P.forest);
+      return pick(P.land);
+    };
+    const leg = Math.floor(now / legMs);
     return { from: at(leg - 1), to: at(leg), frac: Math.min(1, (now - leg * legMs) / walkMs), awake: true };
   }
-  /** Land a resident may walk on: any clearing tile that isn't water or a landmark. */
-  walkableTiles() { return this.clearingTiles().filter((t) => !this.isWet(t) && !this.landmarkAt(t)); }
   /** News since the player last looked (mementos, arrivals, departures, the Stump). Taking it clears it. */
   takeVisitorNews() { const n = this.state.visitorNews; this.state.visitorNews = []; return n; }
 

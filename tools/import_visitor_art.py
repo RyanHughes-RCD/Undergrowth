@@ -9,7 +9,7 @@ sprite's own size, so one picture pixel is one game pixel. They live in design/a
 design/art/mementos/<id>.png, one per animal in Content/visitors.json.
 
 - visitor.<id>: trimmed to the art and standing on its bottom row (anchor at the feet), facing left (the
-  game mirrors it when it walks right). Fliers get a second frame one pixel higher, so they hover.
+  game mirrors it when it walks right). Those drawn in flight get a second frame one pixel higher, so they hover.
 - memento.<id>: the keepsake the visitor leaves (its first memento), centred on a 16x16 icon.
 
 Colours are reduced to at most COLORS (plus transparent). Every id is listed in
@@ -27,7 +27,7 @@ from gen_placeholders import ALPHABET, OUT  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COLORS = 24
-FLIERS = {"firefly", "moth", "bumble", "hummingbird", "glasswing", "prism-moth"}
+HOVER = {"firefly", "moth", "bumble", "hummingbird", "glasswing", "prism-moth"}   # drawn in flight: two hover frames
 MIRROR = set()          # pictures drawn facing right, flipped so the art faces left like the rest
 
 
@@ -86,7 +86,7 @@ def save(sprite_id, size, anchor, palette, frames, tags):
 def visitor(vid):
     im = load(os.path.join(ROOT, "design/art/visitors", vid + ".png"), vid in MIRROR)
     palette, grid = indexed(im)
-    fly = vid in FLIERS
+    fly = vid in HOVER
     w = max(16, im.width + im.width % 2)
     h = max(16, im.height + (1 if fly else 0))
     ox = (w - im.width) // 2
@@ -110,6 +110,8 @@ def memento(vid):
 def main():
     with open(os.path.join(ROOT, "Resources/Content/visitors.json")) as fh:
         ids = [v["id"].split(".", 1)[1] for v in json.load(fh)]
+    # Only visitors with a picture here (the seasonal ones come from tools/import_season_art.py).
+    ids = [i for i in ids if os.path.exists(os.path.join(ROOT, "design/art/visitors", i + ".png"))]
     for vid in ids:
         visitor(vid)
         memento(vid)

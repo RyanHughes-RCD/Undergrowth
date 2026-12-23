@@ -479,12 +479,12 @@ export class ForestView {
    */
   moreObjects(now, at) {
     const g = this.game, out = [];
-    const walkable = g.residents().length ? g.walkableTiles() : [];
     for (const def of g.residents()) {
+      const places = g.roamPlaces(def);
       const o = { sprite: def.sprite, x: 0, y: 0, tile: g.source, kind: 'resident', key: def.id, still: false, phase: hashStr(def.id) % 1000 / 160 };
       o.roam = () => {
-        const r = g.residentRoam(def, g.now(), walkable), a = at(r.from), b = at(r.to);
-        const walking = r.awake && r.frac < 1;
+        const r = g.residentRoam(def, g.now(), places), a = at(r.from), b = at(r.to);
+        const walking = r.awake && r.frac < 1 && !def.flies;   // walkers hop; fliers hover on their own frames
         o.x = Math.round(a.x + (b.x - a.x) * r.frac) + 3;
         o.y = Math.round(a.y + (b.y - a.y) * r.frac) - 2 - (walking && Math.floor(performance.now() / 120) % 2 ? 1 : 0);   // a little hop as it walks
         o.sortY = o.y + 3;
