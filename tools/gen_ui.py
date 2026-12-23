@@ -24,6 +24,45 @@ def icon(name, palette, draw, size=12, outline=True, frames=1, durations=None):
           anchor=(size // 2, size // 2), tags=["ui"], durations=durations)
 
 
+def make_season_icons():
+    """Snow (a weather) and the four seasons (ui.icon.season.*), for the weather button and forecast."""
+    def snow(c, f):
+        # a six-armed flake
+        c.line(6, 1, 6, 11, 2); c.line(2, 3, 10, 9, 2); c.line(2, 9, 10, 3, 2)
+        c.set(6, 6, 3); c.set(5, 1, 3); c.set(7, 1, 3); c.set(5, 11, 3); c.set(7, 11, 3)
+    icon("snow", ["#d8ecff", "#ffffff"], snow)
+
+    def spring(c, f):
+        # a five-petalled blossom
+        for (x, y) in ((6, 3), (3, 5), (9, 5), (4, 9), (8, 9)):
+            c.ellipse(x, y, 1.8, 1.8, 2)
+        c.ellipse(6, 6.5, 1.2, 1.2, 4); c.set(5, 2, 3); c.set(2, 4, 3)
+    icon("season.spring", ["#f49ac0", "#ffd8e8", "#ffd84a"], spring)
+
+    def summer(c, f):
+        c.ellipse(6, 6, 3.6, 3.6, 2)
+        for (x, y) in ((6, 0), (6, 11), (0, 6), (11, 6), (2, 2), (9, 2), (2, 9), (9, 9)):
+            c.set(min(x, 10), min(y, 10), 4)
+        c.ellipse(5, 5, 1.2, 1.2, 3)
+    icon("season.summer", ["#ffb02a", "#fff3a8", "#ff7a2a"], summer)
+
+    def autumn(c, f):
+        # a maple-ish leaf
+        c.ellipse(6, 5.5, 4, 3.5, 2); c.ellipse(3, 4, 1.6, 2, 2); c.ellipse(9, 4, 1.6, 2, 2); c.ellipse(6, 2, 1.6, 1.8, 2)
+        c.line(6, 3, 6, 11, 4); c.set(4, 4, 3); c.set(5, 3, 3)
+    icon("season.autumn", ["#d8582a", "#ffa04a", "#7a2a14"], autumn)
+
+    def winter(c, f):
+        # a snowy fir
+        c.line(6, 1, 6, 10, 4)
+        for i, w in enumerate((1, 2, 3, 4)):
+            y = 2 + i * 2
+            c.rect(6 - w, y, 6 + w, y + 1, 2)
+            c.set(6 - w, y, 3); c.set(6 + w, y, 3)
+        c.rect(5, 10, 7, 11, 5)
+    icon("season.winter", ["#2e6a4a", "#f4f8ff", "#1d4a32", "#6a4a2a"], winter)
+
+
 def make_icons():
     # 2 main, 3 light, 4 dark, 5 accent
     def bag(c, f):
@@ -194,5 +233,6 @@ def make_burst():
 
 def main():
     make_icons()
+    make_season_icons()
     make_burst()
 

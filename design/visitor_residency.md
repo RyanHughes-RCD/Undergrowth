@@ -108,7 +108,7 @@ Mystical mementos follow the same order: both schools in one line, then depth an
 ## 5. What residents bring
 
 - **All residents:** the existing morning gift seeds (their `gift` packet), now on a regular basis while they live there, plus their gift packets once when they move in.
-- **Visible life:** each resident roams its own patch in its time window and never blocks a tile. A grown garden looks inhabited.
+- **Visible life:** each resident wanders the forest in its time window, mostly around what drew it (its patches and the plants it likes), and never blocks a tile. A grown garden looks inhabited.
 - **Perks** (ideas, to tune):
   - **Early:** plants of its school on its patch grow a little faster.
   - **Settled:** its patch resists the tides; cross-pollination odds rise near its bed; or an extra Store amendment slot for its school.
@@ -153,4 +153,4 @@ Save state: per visitor `mementos` (count left), `resident` (bool), `movedInAt`,
 - Raised beds aren't claimed like soil: one bed with a Lantern Flower counts for any visitor that asks for one. Make beds exclusive too if that feels too easy.
 - The optional harvest warning ("The Glowmoth is watching you closely") isn't built yet.
 
-- Art: the 2×2 stump and the three mystical animals have placeholder sprites. Memento icons (a set per kind: shell, feather, fur, dust, scale, pawprint) aren't drawn; the news and Field Guide show the visitor's silhouette instead.
+- Art: done. Every visitor and its memento icon (one keepsake per visitor) is drawn with PixelLab; memento news and the Field Guide show the keepsake.

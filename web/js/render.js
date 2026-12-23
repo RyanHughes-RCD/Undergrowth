@@ -388,6 +388,15 @@ export class ForestView {
     }
   }
 
+  /** A treeline sprite's colours this season (tuning.visuals.seasons): a palette swap, or null as drawn. */
+  seasonVariant(id, season) {
+    const sw = (((this.app.content.tuning.visuals.seasons || {})[season]) || {})[id];
+    if (!sw) return null;
+    this.seasonSwaps = this.seasonSwaps || new Map();
+    const k = season + '|' + id;
+    if (!this.seasonSwaps.has(k)) this.seasonSwaps.set(k, { swap: sw });
+    return this.seasonSwaps.get(k);
+  }
   /** A tile outside the clearing: the treeline floor with a shrub (tuning.visuals.edge). */
   edgeVisual(x, y) {
     const k = x + ',' + y;
@@ -470,12 +479,12 @@ export class ForestView {
    */
   moreObjects(now, at) {
     const g = this.game, out = [];
-    const walkable = g.residents().length ? g.walkableTiles() : [];
     for (const def of g.residents()) {
+      const places = g.roamPlaces(def);
       const o = { sprite: def.sprite, x: 0, y: 0, tile: g.source, kind: 'resident', key: def.id, still: false, phase: hashStr(def.id) % 1000 / 160 };
       o.roam = () => {
-        const r = g.residentRoam(def, g.now(), walkable), a = at(r.from), b = at(r.to);
-        const walking = r.awake && r.frac < 1;
+        const r = g.residentRoam(def, g.now(), places), a = at(r.from), b = at(r.to);
+        const walking = r.awake && r.frac < 1 && !def.flies;   // walkers hop; fliers hover on their own frames
         o.x = Math.round(a.x + (b.x - a.x) * r.frac) + 3;
         o.y = Math.round(a.y + (b.y - a.y) * r.frac) - 2 - (walking && Math.floor(performance.now() / 120) % 2 ? 1 : 0);   // a little hop as it walks
         o.sortY = o.y + 3;
@@ -545,15 +554,15 @@ export class ForestView {
     // Ground: every tile on screen (clearing + treeline), plus a margin for tall shrubs.
     const x0 = Math.floor(view.minX / TS) - 1, x1 = Math.floor(view.maxX / TS) + 1;
     const y0 = Math.floor(view.minY / TS) - 1, y1 = Math.floor(view.maxY / TS) + 2;
-    const edgeObjs = [];
+    const edgeObjs = [], season = g.season(g.now()).id;
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const inside = x >= 0 && y >= 0 && x < size.width && y < size.height && g.inClearing({ x, y });
         const c = centre(x, y);
         if (!inside) {
           const v = this.edgeVisual(x, y);
-          this.blit(v.ground, null, c.x, c.y, 0);
-          for (const d of v.decorations) edgeObjs.push({ sprite: d.sprite, x: c.x + d.dx, y: c.y + TS / 2 + d.dy, flip: d.flip, still: true });
+          this.blit(v.ground, this.seasonVariant(v.ground, season), c.x, c.y, 0);
+          for (const d of v.decorations) edgeObjs.push({ sprite: d.sprite, variant: this.seasonVariant(d.sprite, season), x: c.x + d.dx, y: c.y + TS / 2 + d.dy, flip: d.flip, still: true });
           continue;
         }
         // A soil change fades in over overlayFadeSeconds, from the ground it replaced.
@@ -695,9 +704,30 @@ export class ForestView {
     ctx.restore();
   }
 
+  /** Snow on snowy days: a light fall of small, faint flakes drifting and swaying, so the garden stays easy to see. Still with reduced motion. */
+  drawSnow(ctx, view, t) {
+    const g = this.game, w = g.weatherOn(Game.dayNumber(g.now()));
+    if (w.id !== 'snow') return;
+    const W = view.maxX - view.minX, H = view.maxY - view.minY, still = reducedMotion();
+    const n = 55;   // half the old fall, mostly single pixels, so the garden stays easy to see
+    ctx.save();
+    ctx.fillStyle = '#f4f8ff';
+    for (let i = 0; i < n; i++) {
+      const hx = hash32(i, 91) / 4294967296, hy = hash32(i, 92) / 4294967296, hs = hash32(i, 93) / 4294967296;
+      const speed = 10 + hs * 14, fall = still ? 0 : (t * speed + hy * H) % H;
+      const sway = still ? 0 : Math.sin(t * (0.6 + hs) + i) * 3;
+      const x = Math.round(view.minX + ((hx * W + sway + W) % W)), y = Math.round(view.minY + (still ? hy * H : fall));
+      ctx.globalAlpha = 0.4 + hs * 0.35;
+      ctx.fillRect(x, y, 1, 1);
+      if (hs > 0.9) { ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y + 1, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1); }
+    }
+    ctx.restore();
+  }
+
   /** Over the lit scene: rain on rainy days, and lanterns glowing at dusk and night (decor kinds with glow). */
   drawOverlay(ctx, view, t) {
     this.drawRain(ctx, view, t);
+    this.drawSnow(ctx, view, t);
     const g = this.game, phase = g.dayPhase(g.now());
     if (phase !== 'dusk' && phase !== 'night') return;
     const strength = phase === 'night' ? 1 : 0.6;

@@ -628,21 +628,53 @@ export class Game {
     return chk.cost;
   }
 
+  // ---- the seasons (tuning.seasons): the real calendar's season, by local month and hemisphere
+  /**
+   * The season on a local day: { id, name, icon, ... } from tuning.seasons.list, by the month of that
+   * day (meteorological seasons: winter is December to February in the north). Developer mode can pin one.
+   */
+  seasonOn(day) {
+    const S = this.t.seasons || {}, list = S.list || {};
+    const pin = this.state.dev && this.state.dev.season;
+    if (pin && list[pin]) return { id: pin, ...list[pin] };
+    let month = new Date(Game.dayStart(day) + 12 * HOUR).getMonth() + 1;
+    if (S.hemisphere === 'south') month = ((month + 5) % 12) + 1;
+    for (const [id, se] of Object.entries(list)) if ((se.months || []).includes(month)) return { id, ...se };
+    return { id: 'summer', name: 'Summer', icon: 'sun' };
+  }
+  season(now) { return this.seasonOn(Game.dayNumber(now)); }
+  /** Pin the season (developer mode), or null for the calendar's. The weather is redrawn to match. */
+  devSetSeason(id) { this.state.dev = this.state.dev || {}; this.state.dev.season = id || null; this._weather = null; }
+  /** Whether a plant or visitor with an optional `season` (one id or a list) is in season on a day. */
+  inSeason(def, day) {
+    if (!def || !def.season) return true;
+    const want = Array.isArray(def.season) ? def.season : [def.season];
+    return want.includes(this.seasonOn(day).id);
+  }
+
   // ---- weather and the moon (tuning.weather, tuning.moon)
-  /** The weather on a local day: { id, name, icon, power }. It tends to last (persistence). Deterministic. */
+  /** A weather type's weight on a day: its season's weight (weather.seasons) if it has one, else its own. */
+  weatherWeight(k, day) {
+    const W = this.t.weather || {}, types = W.types || {}, se = (W.seasons || {})[this.seasonOn(day).id] || {};
+    return se[k] ?? ((types[k] || {}).weight || 0);
+  }
+  /**
+   * The weather on a local day: { id, name, icon, power }. It tends to last (persistence), unless the
+   * season has turned against it (snow can't linger into spring). Each season sets its own odds. Deterministic.
+   */
   weatherOn(day) {
     const W = this.t.weather || {}, types = W.types || { clear: { name: 'Clear', icon: 'sun', weight: 1, power: 0 } };
     this._weather = this._weather || new Map();
     if (this._weather.has(day)) return this._weather.get(day);
     const ids = Object.keys(types);
     const draw = (d, salt) => {
-      let r = hashUnit(this.state.seed, d, salt) * ids.reduce((a, k) => a + (types[k].weight || 0), 0);
-      for (const k of ids) { if (r < (types[k].weight || 0)) return k; r -= types[k].weight || 0; }
+      let r = hashUnit(this.state.seed, d, salt) * ids.reduce((a, k) => a + this.weatherWeight(k, d), 0);
+      for (const k of ids) { const w = this.weatherWeight(k, d); if (r < w) return k; r -= w; }
       return ids[0];
     };
     // Walk forward from a few weeks back, so each day's weather depends on the day before.
     let id = draw(day - 30, 0x3e1);
-    for (let d = day - 29; d <= day; d++) id = hashUnit(this.state.seed, d, 0x3e2) < (W.persistence ?? 0.45) ? id : draw(d, 0x3e3);
+    for (let d = day - 29; d <= day; d++) id = hashUnit(this.state.seed, d, 0x3e2) < (W.persistence ?? 0.45) && this.weatherWeight(id, d) > 0 ? id : draw(d, 0x3e3);
     const out = { id, ...types[id] };
     this._weather.set(day, out);
     return out;
@@ -1235,7 +1267,7 @@ export class Game {
     if (!chk.ok) throw new GameError(chk.reason);
     this.rebase(now);
     this.consume(packetID);
-    const plantID = pk.blind ? this.pullPlant(pk.school, pk.blind) : pk.plant;
+    const plantID = pk.blind ? this.pullPlant(pk.school, pk.blind, now) : pk.plant;
     const p = this.newPlant(plantID, tile, now);
     if (pk.blind) { p.blind = pk.school; p.from = pk.blind; }
     if (pk.variety) p.variety = pk.variety;
@@ -1272,10 +1304,14 @@ export class Game {
   /** Still a mystery seedling (from a blind packet, before its bud shows)? */
   isHidden(p, t) { return !!p.blind && ['seed', 'sprout'].includes(this.stageOf(p, t)); }
 
-  /** A blind pull: a tier by the packet's odds, then evenly among the school's seed plants of that tier. */
-  pullPlant(school, packetTier) {
+  /**
+   * A blind pull: a tier by the packet's odds, then evenly among the school's seed plants of that tier.
+   * Seasonal plants (plants.json `season`) are only in the mix in their season.
+   */
+  pullPlant(school, packetTier, now = this.now()) {
     const odds = ((this.gcfg.packets || {}).tiers || {})[packetTier]?.odds || { common: 1 };
-    const pool = (tier) => this.content.plantList.filter((p) => p.source === 'seeds' && p.school === school && (p.tier || 'common') === tier);
+    const day = Game.dayNumber(now);
+    const pool = (tier) => this.content.plantList.filter((p) => p.source === 'seeds' && p.school === school && (p.tier || 'common') === tier && this.inSeason(p, day));
     let r = this.rng.next() * Object.values(odds).reduce((a, b) => a + b, 0), tier = 'common';
     for (const [k, w] of Object.entries(odds)) { if (r < w) { tier = k; break; } r -= w; }
     for (let i = PLANT_TIERS.indexOf(tier); i >= 0; i--) { const list = pool(PLANT_TIERS[i]); if (list.length) return this.rng.pick(list).id; }
@@ -1334,7 +1370,7 @@ export class Game {
 
   // ---- Field Guide collections (tuning.garden.collections)
   /** A school's set: its seed plants up to Rare, and its gift plant (Epic and Legendary finds aren't in it). */
-  collectionPlants(school) { return this.content.plantList.filter((p) => p.school === school && PLANT_TIERS.indexOf(p.tier || 'common') <= 2); }
+  collectionPlants(school) { return this.content.plantList.filter((p) => p.school === school && !p.season && PLANT_TIERS.indexOf(p.tier || 'common') <= 2); }   // seasonal plants aren't in a set: a set never waits a year
   collectionStatus(school) {
     const list = this.collectionPlants(school);
     const have = list.filter((p) => this.discovered.has('plant:' + p.id)).length;
@@ -1859,6 +1895,8 @@ export class Game {
     const trib = this.tributeFor(def, t);
     if (trib && !trib.tr.reached.includes(def.id)) trib.tr.reached.push(def.id);
     if (g.home) { this.residentCheck(def, t); return; }
+    // A seasonal visitor is away out of its season: interest neither grows nor fades until it's back.
+    if (!this.inSeason(def, Game.dayNumber(t))) return;
     const met = this.guestLikes(def, t), gain = I.gain ?? 1.5;
     const delta = met ? gain * (trib ? trib.mult : 1) : trib ? gain * (this.tributeCfg.court ?? 0.5) : -(I.decay ?? 0.5);
     g.interest = Math.max(0, Math.min(I.max ?? 100, g.interest + delta));
@@ -1979,6 +2017,7 @@ export class Game {
     if (c.kind === 'bed') return this.state.plants.some((p) => p.plantID === c.plant && t >= p.plantedAt && this.isRaisedBed(p.tile));
     if (c.kind === 'beauty') return this.beautyTier(t).index >= (c.tier || 0);
     if (c.kind === 'resident') return this.isResident(c.visitor);
+    if (c.kind === 'season') return this.inSeason({ season: c.season || def.season }, Game.dayNumber(t));
     return false;
   }
   /** Every condition at t: { ok, broken: [indices], patches: { index: tile keys } }. */
@@ -2022,26 +2061,61 @@ export class Game {
     }
   }
   /**
-   * Where a resident is at `now`. In its own time of day it roams the whole garden: it walks from one
-   * land tile to the next (roam.walkSeconds of game time), lingers there, then sets off again; each
-   * waypoint is chosen from the garden seed, the visitor and the leg, so every view agrees. The rest of
-   * the day it rests on its own patch. Returns { from, to, frac (0..1 along the leg), awake }.
+   * The places a resident roams (worked out once per redraw, not every frame):
+   * - near: open tiles within roam.nearRadius of what drew it: its own soil patches, the plants it likes
+   *   and the plants its raised-bed conditions ask for;
+   * - land: any open garden tile (fliers also cross water);
+   * - forest: the treeline just outside the clearing (roam.forestDepth tiles deep).
+   * `home` is where it rests: its own patch, else the nearest thing that drew it.
    */
-  residentRoam(def, now, walkable) {
+  roamPlaces(def) {
+    const R = this.guestCfg.roam || {}, rad = R.nearRadius ?? 2, depth = R.forestDepth ?? 2;
+    const { width, height } = this.state.size, c = this.state.clearing;
+    const open = (t) => this.inClearing(t) && !this.landmarkAt(t) && (def.flies || !this.isWet(t));
+    const land = this.clearingTiles().filter(open);
+    const forest = [];
+    for (let y = Math.max(0, c.y0 - depth); y <= Math.min(height - 1, c.y1 + depth); y++) {
+      for (let x = Math.max(0, c.x0 - depth); x <= Math.min(width - 1, c.x1 + depth); x++) if (!this.inClearing({ x, y })) forest.push({ x, y });
+    }
+    const keyTile = (k) => (([x, y]) => ({ x, y }))(k.split(',').map(Number));
+    const home = Object.values(this.guest(def.id).home?.patches || {}).flat().map(keyTile);
+    const wanted = new Set([...(def.likes?.plants || []), ...(def.stays || []).filter((s) => s.kind === 'bed').map((s) => s.plant)]);
+    const lures = [...home, ...this.state.plants.filter((p) => wanted.has(p.plantID)).map((p) => p.tile)];
+    const seen = new Set(), near = [];
+    for (const l of lures) {
+      for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+        const t = { x: l.x + dx, y: l.y + dy }, k = t.x + ',' + t.y;
+        if (!seen.has(k) && open(t)) { seen.add(k); near.push(t); }
+      }
+    }
+    const rest = home.length ? home : lures.length ? lures : land.slice(0, 1);
+    return { near, land, forest, home: rest };
+  }
+  /**
+   * Where a resident is at `now`. In its own time of day it wanders: it walks (or flies) from one tile to
+   * the next (roam.walkSeconds of game time), lingers there, then sets off again. Most legs (roam.nearShare)
+   * end near what drew it (roamPlaces near); some anywhere in the garden; a few (roam.forestShare) out among
+   * the trees. Each waypoint comes from the garden seed, the visitor and the leg, so every view agrees. The
+   * rest of the day it rests on its own patch. Returns { from, to, frac (0..1 along the leg), awake }.
+   */
+  residentRoam(def, now, places) {
     const R = this.guestCfg.roam || {}, legMs = (R.legSeconds ?? 40) * 1000, walkMs = (R.walkSeconds ?? 14) * 1000;
+    const P = places || this.roamPlaces(def);
     const awake = def.likes.time === this.dayPhase(now);
-    const tiles = walkable && walkable.length ? walkable : null;
-    if (!awake || !tiles) {
-      const home = Object.values(this.guest(def.id).home?.patches || {}).flat();
-      const k = home.length ? home[hash32(this.state.seed, hashStr(def.id), Math.floor(now / HOUR)) % home.length] : null;
-      const t = k ? (([x, y]) => ({ x, y }))(k.split(',').map(Number)) : (tiles ? tiles[0] : this.source);
+    if (!awake || !P.land.length) {
+      const t = P.home.length ? P.home[hash32(this.state.seed, hashStr(def.id), Math.floor(now / HOUR)) % P.home.length] : this.source;
       return { from: t, to: t, frac: 1, awake: false };
     }
-    const leg = Math.floor(now / legMs), at = (n) => tiles[hash32(this.state.seed, hashStr(def.id), n, 0x70a3) % tiles.length];
+    const nearShare = R.nearShare ?? 0.7, forestShare = R.forestShare ?? 0.1;
+    const at = (n) => {
+      const h = hash32(this.state.seed, hashStr(def.id), n, 0x70a3), r = (h % 1000) / 1000, pick = (list) => list[(h >>> 10) % list.length];
+      if (r < nearShare) return pick(P.near.length ? P.near : P.land);
+      if (r < nearShare + forestShare && P.forest.length) return pick(P.forest);
+      return pick(P.land);
+    };
+    const leg = Math.floor(now / legMs);
     return { from: at(leg - 1), to: at(leg), frac: Math.min(1, (now - leg * legMs) / walkMs), awake: true };
   }
-  /** Land a resident may walk on: any clearing tile that isn't water or a landmark. */
-  walkableTiles() { return this.clearingTiles().filter((t) => !this.isWet(t) && !this.landmarkAt(t)); }
   /** News since the player last looked (mementos, arrivals, departures, the Stump). Taking it clears it. */
   takeVisitorNews() { const n = this.state.visitorNews; this.state.visitorNews = []; return n; }
 

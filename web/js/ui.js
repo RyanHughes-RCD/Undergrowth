@@ -649,12 +649,13 @@ export class UI {
     if (!p) return {};
     const c = g.plantCfg(p.id);
     const from = `It comes up from ${schoolName(p.school)} seeds${{ common: '', uncommon: ', now and then', rare: ', rarely', epic: ', very rarely, and more often from the finest packets', legendary: ', almost never, and only from the finest packets' }[p.tier || 'common']}.`;
+    const seasonal = p.season ? ` Only in ${(((this.content.tuning.seasons || {}).list || {})[p.season] || {}).name || p.season}: out of season its seeds never come up as it.` : '';
     const inSet = g.collectionPlants(p.school).includes(p);
     const grown = g.discovered.has('plant:' + p.id);
     return {
-      hint: `${schoolName(p.school)} soil. ${from}`,
+      hint: `${schoolName(p.school)} soil. ${from}${seasonal}`,
       extra: [h('div', { class: 'section' }, 'In the garden'),
-        h('p', { class: 'sub center' }, `${p.kind === 'fungus' ? 'A fungus' : p.kind === 'leafy' ? 'A leafy plant' : 'A flower'} for ${schoolName(p.school)} soil. ${this.growHoursText(p.id)}. Sells for ${c.sell} coins. ${from}`),
+        h('p', { class: 'sub center' }, `${p.kind === 'fungus' ? 'A fungus' : p.kind === 'leafy' ? 'A leafy plant' : 'A flower'} for ${schoolName(p.school)} soil. ${this.growHoursText(p.id)}. Sells for ${c.sell} coins. ${from}${seasonal}`),
         inSet ? h('p', { class: 'sub center' }, `Part of the ${schoolName(p.school)} set${grown ? ': you have grown it.' : ': grow and harvest it to count it.'}`) : null,
         ...this.plantGuideExtra(p)],
     };
@@ -716,12 +717,21 @@ export class UI {
       h('div', { class: 'hero' }, this.sprites.element(def.sprite, known ? null : SIL, 6, '', true)),
       h('p', { class: 'center' }, h('b', {}, known ? def.name : this.story('visitors.unknownName'))),
       known && def.text ? h('p', { class: 'sub center' }, def.text) : null,
+      def.season ? h('p', { class: 'sub center' }, `A ${this.seasonName(def.season).toLowerCase()} visitor: it only comes, and only stays, in ${this.seasonName(def.season).toLowerCase()}.`) : null,
       status ? h('p', { class: 'sub center' }, status) : null,
       known ? h('p', { class: 'center blessing' }, `${stage === 'resident' ? 'While it lives here' : 'When it lives here'}: ${g.buffText(def)}`) : null,
       h('div', { class: 'section' }, 'Mementos'),
-      st.notes.length ? h('ul', { class: 'clues' }, st.notes.map((n) => h('li', { class: 'memento-' + n.kind }, label[n.kind] ? h('b', {}, label[n.kind] + ': ') : null, n.text)))
+      st.notes.length ? h('ul', { class: 'clues' }, st.notes.map((n, i) => h('li', { class: 'memento-' + n.kind },
+        n.kind === 'memento' && i === 0 && this.mementoSprite(def) ? this.sprites.element(this.mementoSprite(def), null, 2, 'keepsake') : null,
+        label[n.kind] ? h('b', {}, label[n.kind] + ': ') : null, n.text)))
         : h('p', { class: 'sub' }, this.story('visitors.noMementos')),
     ]];
+  }
+
+  /** The keepsake icon a visitor leaves as its memento (memento.<id>), if it has been drawn. */
+  mementoSprite(def) {
+    const id = def && 'memento.' + def.id.replace(/^visitor\./, '');
+    return id && this.sprites.has(id) ? id : null;
   }
 
   /** One line of visitor news (a memento, a plainer hint, an arrival, a departure, the Stump's answer). */
@@ -740,7 +750,9 @@ export class UI {
     }
     const head = n.type === 'parting' ? this.story('visitors.parting', { name })
       : this.story(`visitors.${n.type === 'restate' ? 'restate' : 'memento'}${known ? 'Known' : ''}`, { name });
-    return h('div', { class: 'news' }, def ? this.sprites.element(def.sprite, known ? null : SIL, 2, '', true) : null,
+    const keepsake = n.type === 'memento' && this.mementoSprite(def);
+    return h('div', { class: 'news' }, keepsake ? this.sprites.element(keepsake, null, 2)
+      : def ? this.sprites.element(def.sprite, known ? null : SIL, 2, '', true) : null,
       h('p', { class: 'sub' }, head, ' ', h('i', {}, n.text)));
   }
   /** Visitor news on its own card (when there's no morning card to carry it). */
@@ -950,6 +962,8 @@ export class UI {
           b('+5 dug', () => a.dev((gm) => { gm.state.coins += 200; }, '+200 coins for digging.'))),
         h('div', { class: 'row gap wrap' }, h('span', { class: 'sub' }, 'Show water: '),
           ...['Auto', ...(((this.content.tuning.water || {}).levels || []).map((l) => l.name))].map((nm, i) => b(nm, () => a.dev((gm) => { gm.state.dev = gm.state.dev || {}; gm.state.dev.waterLevel = i ? i - 1 : null; }, `Water shown: ${nm}.`)))),
+        h('div', { class: 'row gap wrap' }, h('span', { class: 'sub' }, `Season (${g.season(g.now()).name}): `),
+          ...['Calendar', ...Object.keys((this.content.tuning.seasons || {}).list || {})].map((id, i) => b(i ? this.seasonName(id) : id, () => a.dev((gm) => gm.devSetSeason(i ? id : null), `Season: ${i ? this.seasonName(id) : 'from the calendar'}.`)))),
         h('p', { class: 'sub' }, `Today ${g.forecast(g.now())[0].weather.name}, ${g.forecast(g.now())[0].moon.name}: power ${g.forecast(g.now())[0].power.toFixed(2)}. Tomorrow power ${g.forecast(g.now())[1].power.toFixed(2)}. Banks: ${g.bankTiles().length}, water tiles: ${g.state.water.length}.`)]],
       ['Garden', [
         h('div', { class: 'row gap wrap' },
@@ -970,7 +984,7 @@ export class UI {
         h('p', { class: 'sub' }, "Set a visitor's interest, make it visit now (its next memento, or moving in if it can stay), move it in regardless, or see which of its conditions hold."),
         (() => {
           const sel = h('select', { class: 'select' }, this.content.visitorList.map((v) => h('option', { value: v.id }, `${v.name} (${v.tier}, ${v.likes.plants.join(', ')}, ${v.likes.time})${g.isResident(v.id) ? ' · lives here' : ''}`)));
-          const say = (c) => c.kind === 'soil' ? `${c.shape || c.tiles + ' tiles'} ${c.school} soil, level ${c.minLevel}+` : c.kind === 'bed' ? `raised bed with ${c.plant}` : c.kind === 'beauty' ? `beauty tier ${c.tier}+` : `${c.visitor} living here`;
+          const say = (c) => c.kind === 'soil' ? `${c.shape || c.tiles + ' tiles'} ${c.school} soil, level ${c.minLevel}+` : c.kind === 'bed' ? `raised bed with ${c.plant}` : c.kind === 'beauty' ? `beauty tier ${c.tier}+` : c.kind === 'season' ? `in its season (${g.guestDef(sel.value)?.season || 'any'})` : `${c.visitor} living here`;
           return h('div', { class: 'row gap wrap' }, sel,
             ...[['first', 'Ready for a memento'], ['visit', 'Ready to visit'], ['none', 'Reset']].map(([st, label]) => b(label, () => a.dev((gm) => gm.devGuestStage(sel.value, st), `${label}.`))),
             b('Visit now', () => { this.sheet = null; this.close(); a.dev((gm, t) => gm.devGuestVisit(sel.value, t)); }),
@@ -1103,9 +1117,11 @@ export class UI {
   /** The weather-and-moon button in the HUD: today's weather and the moon; tap for the forecast. */
   weatherButton(now) {
     const f = this.game.forecast(now)[0];
-    return h('button', { class: 'weather-btn', title: `${f.weather.name}, ${f.moon.name}. Tap for the forecast.`, onclick: () => this.forecastCard() },
-      ic(f.weather.icon, 2), ic('moon.' + f.moon.index, 2));
+    const se = this.game.season(now);
+    return h('button', { class: 'weather-btn', title: `${se.name}: ${f.weather.name}, ${f.moon.name}. Tap for the forecast.`, onclick: () => this.forecastCard() },
+      ic(se.icon, 2), ic(f.weather.icon, 2), ic('moon.' + f.moon.index, 2));
   }
+  seasonName(id) { return (((this.content.tuning.seasons || {}).list || {})[id] || {}).name || cap(id); }
   /** The water's level on a day of this power, and whether soil can cross it. */
   waterWords(power) {
     const lv = this.game.waterLevel(power);
@@ -1133,8 +1149,10 @@ export class UI {
   forecastCard() {
     this.showCard((done) => h('div', { class: 'reveal-card pop' },
       h('h2', {}, 'The sky'),
+      (() => { const se = this.game.season(this.game.now()); return h('p', { class: 'center' }, h('b', {}, se.name), h('span', { class: 'sub' }, `. ${se.note || ''}`)); })(),
       this.forecastRows(this.game.now()),
       h('p', { class: 'sub' }, 'Rain swells the pool and its streams, and so does the moon: the water rises from Low to Normal, High and Flood. Every six hours the tide turns: any patch of soil that touches the water can spread, from any of its tiles, but never through the water, unless it runs High or floods and carries soil to the far bank. A patch that does not touch the water stays as it is. What spreads depends on the weather: Bloom, Verdure and Shimmer love the sun, Spore, Glow and Spirit the rain, and on cloudy days both creep along. Deep soil, and soil with roots in it, holds better.'),
+      h('p', { class: 'sub' }, 'The seasons follow the real calendar. Each has its own weather (snow only falls in winter), colours the treeline, brings its own seasonal plants up from mystery seeds, and draws its own visitor, who leaves again when the season ends.'),
       h('button', { class: 'btn green', onclick: done }, 'OK')));
   }
   /** What the tides did while you were away, for the return card. */
