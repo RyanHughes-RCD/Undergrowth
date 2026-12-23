@@ -704,12 +704,12 @@ export class ForestView {
     ctx.restore();
   }
 
-  /** Snow on snowy days: soft flakes drifting down and swaying. Still with reduced motion. */
+  /** Snow on snowy days: a light fall of small, faint flakes drifting and swaying, so the garden stays easy to see. Still with reduced motion. */
   drawSnow(ctx, view, t) {
     const g = this.game, w = g.weatherOn(Game.dayNumber(g.now()));
     if (w.id !== 'snow') return;
-    const n = 110, still = reducedMotion();
-    const W = view.maxX - view.minX, H = view.maxY - view.minY;
+    const W = view.maxX - view.minX, H = view.maxY - view.minY, still = reducedMotion();
+    const n = 55;   // half the old fall, mostly single pixels, so the garden stays easy to see
     ctx.save();
     ctx.fillStyle = '#f4f8ff';
     for (let i = 0; i < n; i++) {
@@ -717,9 +717,9 @@ export class ForestView {
       const speed = 10 + hs * 14, fall = still ? 0 : (t * speed + hy * H) % H;
       const sway = still ? 0 : Math.sin(t * (0.6 + hs) + i) * 3;
       const x = Math.round(view.minX + ((hx * W + sway + W) % W)), y = Math.round(view.minY + (still ? hy * H : fall));
-      ctx.globalAlpha = 0.5 + hs * 0.4;
+      ctx.globalAlpha = 0.4 + hs * 0.35;
       ctx.fillRect(x, y, 1, 1);
-      if (hs > 0.6) { ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y + 1, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1); }
+      if (hs > 0.9) { ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y + 1, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1); }
     }
     ctx.restore();
   }
